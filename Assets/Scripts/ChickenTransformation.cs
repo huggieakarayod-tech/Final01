@@ -27,6 +27,8 @@ public class ChickenTransformation : MonoBehaviour
     private bool isChicken = false;
     private Coroutine transformationCoroutine;
 
+    private float remainingDuration = 0f;
+
     private PlayerMovement playerMovement;
 
     void Start()
@@ -65,6 +67,7 @@ public class ChickenTransformation : MonoBehaviour
     IEnumerator ChickenTimer()
     {
         isChicken = true;
+        remainingDuration = chickenDuration;
 
         humanModel.SetActive(false);
         chickenModel.SetActive(true);
@@ -73,14 +76,22 @@ public class ChickenTransformation : MonoBehaviour
 
         Debug.Log("CHICKEN MODE ACTIVATED!");
 
-        yield return new WaitForSeconds(chickenDuration);
+        while (isChicken && remainingDuration > 0f)
+        {
+            remainingDuration -= Time.deltaTime;
+            yield return null;
+        }
 
-        ReturnToHuman();
+        if (isChicken)
+        {
+            ReturnToHuman();
+        }
     }
 
     public void ReturnToHuman()
     {
         isChicken = false;
+        remainingDuration = 0f;
 
         humanModel.SetActive(true);
         chickenModel.SetActive(false);
@@ -144,5 +155,18 @@ public class ChickenTransformation : MonoBehaviour
                 Debug.Log("Chicken pecked enemy for " + chickenAttackDamage + " damage!");
             }
         }
+    }
+
+    public float GetDurationProgress()
+    {
+        if (!isChicken || chickenDuration <= 0f)
+            return 0f;
+
+        return Mathf.Clamp01(remainingDuration / chickenDuration);
+    }
+
+    public float GetRemainingDuration()
+    {
+        return remainingDuration;
     }
 }
