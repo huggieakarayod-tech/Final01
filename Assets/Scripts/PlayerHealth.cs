@@ -3,6 +3,11 @@ using UnityEngine;
 
 public class PlayerHealth : MonoBehaviour
 {
+    [Header("Game UI")]
+    public GameUIManager gameUIManager;
+
+    private bool gameOverShown = false;
+
     [Header("Health")]
     public int maxHealth = 10;
 
@@ -100,6 +105,9 @@ public class PlayerHealth : MonoBehaviour
         {
             animator.SetTrigger("Dead");
         }
+
+        // Wait for death animation before showing Game Over
+        StartCoroutine(ShowGameOverAfterDelay());
     }
 
     public void Heal(int amount)
@@ -132,5 +140,20 @@ public class PlayerHealth : MonoBehaviour
     public bool IsDead()
     {
         return isDead;
+    }
+
+    System.Collections.IEnumerator ShowGameOverAfterDelay()
+    {
+        yield return new WaitForSeconds(2f);
+
+        if (!gameOverShown)
+        {
+            gameOverShown = true;
+
+            if (gameUIManager != null)
+            {
+                gameUIManager.ShowGameOver();
+            }
+        }
     }
 }

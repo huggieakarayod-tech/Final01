@@ -5,6 +5,8 @@ public class WinZone : MonoBehaviour
 {
     private bool hasWon = false;
 
+    public GameUIManager gameUIManager;
+
     void OnTriggerEnter(Collider other)
     {
         if (hasWon)
@@ -15,6 +17,11 @@ public class WinZone : MonoBehaviour
             hasWon = true;
 
             Debug.Log("YOU WIN!");
+
+            if (gameUIManager != null)
+            {
+                gameUIManager.ShowWin();
+            }
 
             // We'll add the winning screen here later.
         }
